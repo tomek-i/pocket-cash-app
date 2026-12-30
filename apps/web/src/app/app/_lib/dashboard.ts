@@ -20,7 +20,7 @@ import { getDefaultCurrency } from '../settings/actions'
 import {
   byPaymentStatus,
   isBilling,
-  monthlyCost,
+  monthlyTotals,
   type PaymentStatus,
   todayIso,
 } from '../subscriptions/_lib/schedule'
@@ -79,7 +79,7 @@ export interface DashboardData {
     cycle: BillingCycle
     status: PaymentStatus
   }[]
-  subsMonthlyTotal: number
+  subsMonthlyTotals: { currency: string; amount: number }[]
 }
 
 const CHART_PALETTE = [
@@ -304,7 +304,7 @@ export async function getDashboardData(monthKey?: string): Promise<DashboardData
     )
     .sort((a, b) => byPaymentStatus(a.status, b.status))
 
-  const subsMonthlyTotal = subRows.reduce((sum, s) => sum + monthlyCost(s.amount, s.cycle), 0)
+  const subsMonthlyTotals = monthlyTotals(subRows, currency)
 
   return {
     currency,
@@ -326,6 +326,6 @@ export async function getDashboardData(monthKey?: string): Promise<DashboardData
     spendingChangePct: pctChange(thisMonth.spending, lastMonth.spending),
     recent,
     subscriptions: upcomingSubs.slice(0, 6),
-    subsMonthlyTotal,
+    subsMonthlyTotals,
   }
 }

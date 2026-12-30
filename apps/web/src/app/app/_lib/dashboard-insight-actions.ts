@@ -8,7 +8,7 @@ import {
   saveAppSettings,
 } from '@repo/database'
 import { revalidatePath } from 'next/cache'
-import { formatMoney } from '@/lib/money'
+import { formatMoney, formatMoneyTotals } from '@/lib/money'
 import type { GenerateResult, InsightView } from '../reports/insights-actions'
 import { getAiConfig } from '../settings/actions'
 import { getDashboardData } from './dashboard'
@@ -47,7 +47,7 @@ async function buildDashboardFacts(): Promise<{
       name: s.label,
       spent: formatMoney(s.value, c),
     })),
-    recurringSubscriptionsPerMonth: formatMoney(data.subsMonthlyTotal, c),
+    recurringSubscriptionsPerMonth: formatMoneyTotals(data.subsMonthlyTotals, c),
     upcomingSubscriptions: data.subscriptions.map((s) => s.name),
   }
 
@@ -58,7 +58,7 @@ async function buildDashboardFacts(): Promise<{
     data.spending,
     data.monthSpendTotal,
     data.categorySpend.map((s) => [s.label, s.value] as const),
-    data.subsMonthlyTotal,
+    data.subsMonthlyTotals,
   ])
   return { facts, subject: `this person's finances in ${monthLabel}`, fingerprint }
 }

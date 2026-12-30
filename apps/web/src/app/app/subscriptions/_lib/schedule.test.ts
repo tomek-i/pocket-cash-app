@@ -3,6 +3,7 @@ import {
   byPaymentStatus,
   isBilling,
   lifecycle,
+  monthlyTotals,
   normalizeText,
   paymentStatus,
   rollForward,
@@ -102,6 +103,38 @@ describe('byPaymentStatus', () => {
     ].sort(byPaymentStatus)
     expect(sorted.map((s) => s.kind)).toEqual(['upcoming', 'upcoming', 'not-seen', 'unknown'])
     expect(sorted[0]).toEqual({ kind: 'upcoming', date: '2026-10-13' })
+  })
+})
+
+describe('monthlyTotals', () => {
+  const monthly = (amount: number, currency: string) => ({
+    amount,
+    currency,
+    cycle: 'monthly' as const,
+  })
+
+  it('never adds different currencies together', () => {
+    expect(monthlyTotals([monthly(1000, 'USD'), monthly(1000, 'AUD')], 'AUD')).toEqual([
+      { currency: 'AUD', amount: 1000 },
+      { currency: 'USD', amount: 1000 },
+    ])
+  })
+
+  it('adds up the monthly cost within a currency', () => {
+    const quarterly = { amount: 3000, currency: 'AUD', cycle: 'quarterly' as const }
+    // 3000 a quarter is 989 a month.
+    expect(monthlyTotals([monthly(1000, 'AUD'), quarterly], 'AUD')).toEqual([
+      { currency: 'AUD', amount: 1989 },
+    ])
+  })
+
+  it('puts the default currency first, then sorts by code', () => {
+    const subs = [monthly(1, 'USD'), monthly(1, 'EUR'), monthly(1, 'NZD')]
+    expect(monthlyTotals(subs, 'NZD').map((t) => t.currency)).toEqual(['NZD', 'EUR', 'USD'])
+  })
+
+  it('has no totals without subscriptions', () => {
+    expect(monthlyTotals([], 'AUD')).toEqual([])
   })
 })
 
