@@ -21,7 +21,7 @@ import {
 import Link from 'next/link'
 import { formatDate, formatMonth } from '@/lib/date-format'
 import { getDateLocale } from '@/lib/date-locale'
-import { amountClassName, formatMoney } from '@/lib/money'
+import { amountClassName, formatMoney, formatMoneyTotals } from '@/lib/money'
 import { prepareEmbeddedDatabase } from '@/lib/workspace'
 import { DonutChart, MiniBars } from './_components/charts'
 import { Empty } from './_components/empty'
@@ -187,9 +187,9 @@ export default async function OverviewPage({
           <Card className="xl:col-span-5">
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle className="text-base">Upcoming subscriptions</CardTitle>
-              {data.subsMonthlyTotal > 0 ? (
+              {data.subsMonthlyTotals.some((t) => t.amount > 0) ? (
                 <Badge variant="secondary" className="tabular-nums">
-                  {formatMoney(data.subsMonthlyTotal, currency)}/mo
+                  {formatMoneyTotals(data.subsMonthlyTotals, currency)}/mo
                 </Badge>
               ) : null}
             </CardHeader>

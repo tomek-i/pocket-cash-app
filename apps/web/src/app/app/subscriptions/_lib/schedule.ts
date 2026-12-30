@@ -44,6 +44,24 @@ export function monthlyCost(amount: number, cycle: BillingCycle): number {
   return Math.round(amount * (30 / BILLING_CYCLE_DAYS[cycle]))
 }
 
+/**
+ * Monthly cost per currency. Amounts in different currencies cannot be added
+ * without an exchange rate. The default currency comes first, then by code.
+ */
+export function monthlyTotals(
+  subs: { amount: number; currency: string; cycle: BillingCycle }[],
+  defaultCurrency: string,
+): { currency: string; amount: number }[] {
+  const totals = new Map<string, number>()
+  for (const { amount, currency, cycle } of subs) {
+    totals.set(currency, (totals.get(currency) ?? 0) + monthlyCost(amount, cycle))
+  }
+  const rank = (currency: string) => (currency === defaultCurrency ? 0 : 1)
+  return [...totals]
+    .map(([currency, amount]) => ({ currency, amount }))
+    .sort((a, b) => rank(a.currency) - rank(b.currency) || a.currency.localeCompare(b.currency))
+}
+
 /** Zero-padded YYYY-MM-DD in local time. */
 export function todayIso(now: Date = new Date()): string {
   const y = now.getFullYear()

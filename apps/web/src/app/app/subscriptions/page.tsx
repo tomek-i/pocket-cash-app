@@ -2,7 +2,7 @@ import { Badge, Button, Card, CardContent, cn } from '@repo/ui'
 import { CirclePause, CircleStop, Pencil, Plus, RefreshCw, Trash2, Zap } from 'lucide-react'
 import { formatDate } from '@/lib/date-format'
 import { getDateLocale } from '@/lib/date-locale'
-import { formatMoney } from '@/lib/money'
+import { formatMoney, formatMoneyTotals } from '@/lib/money'
 import { Empty } from '../_components/empty'
 import { ConfirmDeleteDialog } from '../banks/[bankId]/_components/confirm-delete-dialog'
 import { listCategories } from '../categories/actions'
@@ -16,7 +16,7 @@ import {
   KIND_LABELS,
   type Lifecycle,
   lifecycle,
-  monthlyCost,
+  monthlyTotals,
   type PaymentStatus,
   todayIso,
 } from './_lib/schedule'
@@ -70,8 +70,6 @@ export default async function SubscriptionsPage() {
     paused: rows.filter((r) => r.state.kind === 'paused'),
     cancelled: rows.filter((r) => r.state.kind === 'cancelled'),
   }
-  const monthlyTotal = (list: typeof rows) =>
-    list.reduce((sum, { sub }) => sum + monthlyCost(sub.amount, sub.cycle), 0)
 
   function renderCard({ sub, state }: { sub: SubscriptionWithCategory; state: Lifecycle }) {
     const status = statuses.get(sub.id)
@@ -222,7 +220,13 @@ export default async function SubscriptionsPage() {
                 {list.length > 0 ? (
                   <p className="text-muted-foreground text-sm">
                     <span className="font-medium text-foreground tabular-nums">
-                      {formatMoney(monthlyTotal(list), defaultCurrency)}
+                      {formatMoneyTotals(
+                        monthlyTotals(
+                          list.map((r) => r.sub),
+                          defaultCurrency,
+                        ),
+                        defaultCurrency,
+                      )}
                     </span>{' '}
                     a month
                   </p>
