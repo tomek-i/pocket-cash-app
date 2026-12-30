@@ -17,6 +17,10 @@ describe('formatMoneyTotals', () => {
     expect(usd).toContain('USD')
   })
 
+  it('reads as zero without totals', () => {
+    expect(formatMoneyTotals([], 'AUD')).toBe(formatMoney(0, 'AUD'))
+  })
+
   it('names a single currency that is not the default', () => {
     expect(formatMoneyTotals([{ currency: 'USD', amount: 500 }], 'AUD')).toContain('USD')
   })

@@ -122,11 +122,10 @@ describe('monthlyTotals', () => {
 
   it('adds up the monthly cost within a currency', () => {
     const quarterly = { amount: 3000, currency: 'AUD', cycle: 'quarterly' as const }
-    const [quarterlyOnly] = monthlyTotals([quarterly], 'AUD')
+    // 3000 a quarter is 989 a month.
     expect(monthlyTotals([monthly(1000, 'AUD'), quarterly], 'AUD')).toEqual([
-      { currency: 'AUD', amount: 1000 + (quarterlyOnly?.amount ?? 0) },
+      { currency: 'AUD', amount: 1989 },
     ])
-    expect(quarterlyOnly?.amount).toBeLessThan(3000)
   })
 
   it('puts the default currency first, then sorts by code', () => {

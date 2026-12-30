@@ -185,10 +185,10 @@ export default async function OverviewPage({
 
           {/* Upcoming subscriptions */}
           <Card className="xl:col-span-5">
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base">Upcoming subscriptions</CardTitle>
               {data.subsMonthlyTotals.some((t) => t.amount > 0) ? (
-                <Badge variant="secondary" className="tabular-nums">
+                <Badge variant="secondary" className="shrink whitespace-normal tabular-nums">
                   {formatMoneyTotals(data.subsMonthlyTotals, currency)}/mo
                 </Badge>
               ) : null}

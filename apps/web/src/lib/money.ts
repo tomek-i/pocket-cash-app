@@ -1,8 +1,8 @@
 /**
  * Format integer minor units (e.g. cents) as a localised currency string.
  * `currencyDisplay: 'narrowSymbol'` uses the plain symbol (e.g. "$" rather than
- * "A$"/"US$"), and `'code'` the currency code (e.g. "AUD"). Falls back to a plain number with the code appended if the
- * currency code isn't recognised by Intl.
+ * "A$"/"US$"), and `'code'` the currency code (e.g. "AUD"). Falls back to a plain
+ * number with the code appended if the currency code isn't recognised by Intl.
  */
 export function formatMoney(
   minorUnits: number,
@@ -24,11 +24,13 @@ export function formatMoney(
 /**
  * Format one total per currency, e.g. "AUD 10.00 + USD 5.00". Uses currency codes
  * unless everything is in the default currency, since many share the "$" symbol.
+ * No totals reads as zero.
  */
 export function formatMoneyTotals(
   totals: { currency: string; amount: number }[],
   defaultCurrency: string,
 ): string {
+  if (totals.length === 0) return formatMoney(0, defaultCurrency)
   const display = totals.every((t) => t.currency === defaultCurrency) ? 'narrowSymbol' : 'code'
   return totals.map((t) => formatMoney(t.amount, t.currency, display)).join(' + ')
 }
